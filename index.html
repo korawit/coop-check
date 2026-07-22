@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบตรวจสอบคุณสมบัติผู้มีสิทธิ์ออกฝึกงานสหกิจศึกษา</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* Styling for print/PDF generation */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 12pt;
+            }
+            .print-container {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+            .border-print {
+                border: 1px solid #cbd5e1 !important;
+            }
+            select {
+                appearance: none;
+                -webkit-appearance: none;
+                border: none !important;
+                background: transparent !important;
+                font-weight: bold;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+
+    <div class="max-w-5xl mx-auto print-container">
+        <!-- Header Banner -->
+        <header class="bg-gradient-to-r from-emerald-700 to-teal-800 text-white rounded-2xl p-6 sm:p-8 shadow-lg mb-8 relative overflow-hidden">
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block px-3 py-1 bg-teal-900/50 backdrop-blur text-emerald-200 text-xs font-semibold rounded-full mb-2">
+                        Cooperative Education Eligibility System
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">ระบบตรวจสอบคุณสมบัติสหกิจศึกษา</h1>
+                    <p class="text-emerald-100 text-sm mt-1">หลักสูตรวิศวกรรมคอมพิวเตอร์และสารสนเทศศาสตร์</p>
+                </div>
+                <div class="flex flex-wrap gap-2 no-print">
+                    <button onclick="fillSampleData()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-medium rounded-lg shadow transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        สุ่มข้อมูลตัวอย่าง
+                    </button>
+                    <button onclick="resetForm()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-medium rounded-lg shadow transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        ล้างข้อมูล
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Student Information Form -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-8">
+            <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                ข้อมูลนิสิต
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อ</label>
+                    <input type="text" id="firstName" placeholder="กรอกชื่อ" oninput="calculateEligibility()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">นามสกุล</label>
+                    <input type="text" id="lastName" placeholder="กรอกนามสกุล" oninput="calculateEligibility()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">รหัสนิสิต</label>
+                    <input type="text" id="studentId" placeholder="เช่น 65xxxxxxxx" oninput="calculateEligibility()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition text-sm">
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary Results Dashboard -->
+        <section id="summaryDashboard" class="bg-white rounded-2xl shadow-md border-2 border-slate-200 p-6 mb-8 transition-all">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                    <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">ผลการประเมินคุณสมบัติสหกิจศึกษา</div>
+                    <div id="overallStatusText" class="text-2xl sm:text-3xl font-extrabold text-slate-400 mt-1 flex items-center gap-2">
+                        <span>รอการกรอกข้อมูล</span>
+                    </div>
+                    <p id="overallStatusSub" class="text-sm text-slate-500 mt-1">กรุณากรอกข้อมูลรายวิชาเพื่อประเมินผล</p>
+                </div>
+
+                <div class="flex flex-wrap gap-4">
+                    <!-- Group 1 Box -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 min-w-[180px]">
+                        <div class="text-xs font-bold text-slate-600">กลุ่ม 1 Software Design</div>
+                        <div class="mt-2 text-sm">
+                            หน่วยกิต: <span id="g1CreditsDisplay" class="font-bold text-slate-800">0</span> / 19 <span id="g1CreditsBadge" class="text-xs px-1.5 py-0.5 rounded bg-slate-200">ไม่ผ่าน</span>
+                        </div>
+                        <div class="text-sm">
+                            เกรดเฉลี่ย: <span id="g1GpaDisplay" class="font-bold text-slate-800">0.00</span> / 2.00 <span id="g1GpaBadge" class="text-xs px-1.5 py-0.5 rounded bg-slate-200">ไม่ผ่าน</span>
+                        </div>
+                    </div>
+
+                    <!-- Group 2 Box -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 min-w-[180px]">
+                        <div class="text-xs font-bold text-slate-600">กลุ่ม 2 Theory & Systems</div>
+                        <div class="mt-2 text-sm">
+                            หน่วยกิต: <span id="g2CreditsDisplay" class="font-bold text-slate-800">0</span> / 20 <span id="g2CreditsBadge" class="text-xs px-1.5 py-0.5 rounded bg-slate-200">ไม่ผ่าน</span>
+                        </div>
+                        <div class="text-sm">
+                            เกรดเฉลี่ย: <span id="g2GpaDisplay" class="font-bold text-slate-800">0.00</span> / 2.00 <span id="g2GpaBadge" class="text-xs px-1.5 py-0.5 rounded bg-slate-200">ไม่ผ่าน</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Group 1: Software Design and Development Foundations -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 border-b pb-3">
+                <div>
+                    <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-teal-100 text-teal-800 text-xs flex items-center justify-center font-bold">1</span>
+                        กลุ่ม Software Design and Development Foundations
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">เกณฑ์: ต้องได้หน่วยกิตผ่านอย่างน้อย 19 จาก 25 หน่วยกิต และเกรดเฉลี่ยประจำกลุ่ม ≥ 2.00</p>
+                </div>
+                <div class="text-right">
+                    <span id="g1HeaderStatus" class="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-slate-100 text-slate-600">ยังไม่ครบตามเกณฑ์</span>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-slate-500 text-xs">
+                            <th class="py-2.5 px-3 font-semibold">รหัสวิชา</th>
+                            <th class="py-2.5 px-3 font-semibold">ชื่อรายวิชา</th>
+                            <th class="py-2.5 px-3 font-semibold text-center">หน่วยกิต</th>
+                            <th class="py-2.5 px-3 font-semibold text-center w-36">ผลการเรียน (เกรด)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="group1TableBody" class="divide-y divide-slate-100">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Group 2: Computational Theory and Systems Foundations -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 border-b pb-3">
+                <div>
+                    <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-teal-100 text-teal-800 text-xs flex items-center justify-center font-bold">2</span>
+                        กลุ่ม Computational Theory and Systems Foundations
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">เกณฑ์: ต้องได้หน่วยกิตผ่านอย่างน้อย 20 จาก 26 หน่วยกิต และเกรดเฉลี่ยประจำกลุ่ม ≥ 2.00</p>
+                </div>
+                <div class="text-right">
+                    <span id="g2HeaderStatus" class="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-slate-100 text-slate-600">ยังไม่ครบตามเกณฑ์</span>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-slate-500 text-xs">
+                            <th class="py-2.5 px-3 font-semibold">รหัสวิชา</th>
+                            <th class="py-2.5 px-3 font-semibold">ชื่อรายวิชา</th>
+                            <th class="py-2.5 px-3 font-semibold text-center">หน่วยกิต</th>
+                            <th class="py-2.5 px-3 font-semibold text-center w-36">ผลการเรียน (เกรด)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="group2TableBody" class="divide-y divide-slate-100">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Action Toolbar / PDF Print Section -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white rounded-2xl border border-slate-200 p-6 mb-8 no-print">
+            <div>
+                <h4 class="text-sm font-bold text-slate-800">ออกรายงานสรุปผลคุณสมบัติ</h4>
+                <p class="text-xs text-slate-500">สามารถบันทึกเป็นเอกสาร PDF หรือพิมพ์เพื่อใช้ประกอบการยื่นขอออกฝึกงานสหกิจศึกษา</p>
+            </div>
+            <button onclick="exportToPDF()" class="w-full sm:w-auto px-6 py-3 bg-teal-700 hover:bg-teal-800 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                พิมพ์รายงาน / พิมพ์ PDF
+            </button>
+        </div>
+
+        <!-- Print Footer (Visible only in Print / PDF) -->
+        <div class="hidden print:block mt-8 pt-6 border-t border-slate-300 text-xs text-slate-600">
+            <div class="flex justify-between items-end">
+                <div>
+                    <p>วันที่พิมพ์รายงาน: <span id="printDate"></span></p>
+                    <p class="mt-1">* หมายเหตุ: เอกสารนี้สร้างโดยระบบตรวจสอบคุณสมบัติสหกิจศึกษาเบื้องต้น โปรดตรวจสอบกับฝ่ายวิชาการอีกครั้ง</p>
+                </div>
+                <div class="text-center min-w-[200px]">
+                    <p class="mb-8">ลงชื่อ........................................................</p>
+                    <p>( ........................................................ )</p>
+                    <p>นิสิตผู้ขอตรวจสอบคุณสมบัติ</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Group 1 Courses Definition (Software Design and Development Foundations)
+        const group1Courses = [
+            { code: '03603111', name: 'Programming Fundamentals I', credits: 3 },
+            { code: '03603112', name: 'Programming Fundamentals II', credits: 3 },
+            { code: '03603212', name: 'Abstract Data Types and Problem Solving', credits: 3 },
+            { code: '03603213', name: 'Algorithm Design and Analysis', credits: 3 },
+            { code: '03603214', name: 'Programming Skills Development Laboratory', credits: 1 },
+            { code: '03603241', name: 'Application Development', credits: 3 },
+            { code: '03603251', name: 'Database Systems', credits: 3 },
+            { code: '03603252', name: 'Database Systems Laboratory', credits: 1 },
+            { code: '03603341', name: 'Software Engineering', credits: 4 },
+            { code: '03603342', name: 'Combined Information Technology for Software Development Laboratory', credits: 1 }
+        ];
+
+        // Group 2 Courses Definition (Computational Theory and Systems Foundations)
+        const group2Courses = [
+            { code: '03603171', name: 'Introduction to Computer Engineering and Informatics', credits: 3 },
+            { code: '03603211', name: 'Discrete Mathematics', credits: 3 },
+            { code: '03603221', name: 'Digital Systems Design', credits: 3 },
+            { code: '03603222', name: 'Logic Circuit Laboratory', credits: 1 },
+            { code: '03603223', name: 'Computer Architecture and Organization', credits: 3 },
+            { code: '03603312', name: 'Probability and Statistics for Informatics', credits: 3 },
+            { code: '03603323', name: 'Introduction to Embedded Systems', credits: 3 },
+            { code: '03603324', name: 'Embedded Systems Laboratory', credits: 1 },
+            { code: '03603325', name: 'Data Communications and Computer Networks', credits: 3 },
+            { code: '03603332', name: 'Operating Systems', credits: 3 }
+        ];
+
+        // Grade Point System Mapping
+        const gradePoints = {
+            'A': 4.0,
+            'B+': 3.5,
+            'B': 3.0,
+            'C+': 2.5,
+            'C': 2.0,
+            'D+': 1.5,
+            'D': 1.0,
+            'F': 0.0,
+            'W': null,
+            'N': null // Not Taken
+        };
+
+        // Render Course Row inside HTML Tables
+        function renderCourseTable(courses, containerId, prefix) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = courses.map((course, index) => {
+                const elementId = `${prefix}_${course.code}`;
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-3 font-mono font-medium text-slate-700">${course.code}</td>
+                        <td class="py-3 px-3 font-medium text-slate-800">${course.name}</td>
+                        <td class="py-3 px-3 text-center text-slate-600 font-semibold">${course.credits}</td>
+                        <td class="py-3 px-3 text-center">
+                            <select id="${elementId}" onchange="calculateEligibility()" class="w-full px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold focus:ring-2 focus:ring-teal-500 focus:bg-white focus:outline-none transition">
+                                <option value="N">-- ยังไม่ได้เรียน --</option>
+                                <option value="A">A (4.0)</option>
+                                <option value="B+">B+ (3.5)</option>
+                                <option value="B">B (3.0)</option>
+                                <option value="C+">C+ (2.5)</option>
+                                <option value="C">C (2.0)</option>
+                                <option value="D+">D+ (1.5)</option>
+                                <option value="D">D (1.0)</option>
+                                <option value="F">F (0.0)</option>
+                                <option value="W">W (ถอนรายวิชา)</option>
+                            </select>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Calculate GPA and Passed Credits for a specific group
+        function evaluateGroup(courses, prefix, minCreditsRequired) {
+            let totalAttemptedCredits = 0; // For GPA calculation (excludes W and N)
+            let totalPassedCredits = 0;    // Credits earned (D or higher)
+            let totalGradePoints = 0;      // Grade * Credits
+
+            courses.forEach(course => {
+                const selectElem = document.getElementById(`${prefix}_${course.code}`);
+                if (!selectElem) return;
+
+                const val = selectElem.value;
+                const point = gradePoints[val];
+
+                // Check if taken and not W
+                if (val !== 'N' && val !== 'W' && point !== null) {
+                    totalAttemptedCredits += course.credits;
+                    totalGradePoints += point * course.credits;
+
+                    // If grade is D (1.0) or higher, student passes and gets credits
+                    if (point >= 1.0) {
+                        totalPassedCredits += course.credits;
+                    }
+                }
+            });
+
+            const gpa = totalAttemptedCredits > 0 ? (totalGradePoints / totalAttemptedCredits) : 0.00;
+            const isCreditsPassed = totalPassedCredits >= minCreditsRequired;
+            const isGpaPassed = gpa >= 2.00;
+
+            return {
+                passedCredits: totalPassedCredits,
+                attemptedCredits: totalAttemptedCredits,
+                gpa: gpa,
+                isCreditsPassed: isCreditsPassed,
+                isGpaPassed: isGpaPassed,
+                isGroupPassed: isCreditsPassed && isGpaPassed
+            };
+        }
+
+        // Main Calculation Controller
+        function calculateEligibility() {
+            const g1Result = evaluateGroup(group1Courses, 'g1', 19);
+            const g2Result = evaluateGroup(group2Courses, 'g2', 20);
+
+            // Update Group 1 UI
+            document.getElementById('g1CreditsDisplay').innerText = g1Result.passedCredits;
+            document.getElementById('g1GpaDisplay').innerText = g1Result.gpa.toFixed(2);
+            updateBadge('g1CreditsBadge', g1Result.isCreditsPassed, `${g1Result.passedCredits}/19`);
+            updateBadge('g1GpaBadge', g1Result.isGpaPassed, g1Result.gpa.toFixed(2));
+            updateHeaderStatus('g1HeaderStatus', g1Result.isGroupPassed);
+
+            // Update Group 2 UI
+            document.getElementById('g2CreditsDisplay').innerText = g2Result.passedCredits;
+            document.getElementById('g2GpaDisplay').innerText = g2Result.gpa.toFixed(2);
+            updateBadge('g2CreditsBadge', g2Result.isCreditsPassed, `${g2Result.passedCredits}/20`);
+            updateBadge('g2GpaBadge', g2Result.isGpaPassed, g2Result.g2Result ? g2Result.gpa.toFixed(2) : g2Result.gpa.toFixed(2));
+            updateHeaderStatus('g2HeaderStatus', g2Result.isGroupPassed);
+
+            // Overall Status
+            const summaryBox = document.getElementById('summaryDashboard');
+            const statusText = document.getElementById('overallStatusText');
+            const statusSub = document.getElementById('overallStatusSub');
+
+            const isOverallEligible = g1Result.isGroupPassed && g2Result.isGroupPassed;
+
+            if (isOverallEligible) {
+                summaryBox.className = "bg-emerald-50 rounded-2xl shadow-md border-2 border-emerald-500 p-6 mb-8 transition-all";
+                statusText.className = "text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1 flex items-center gap-2";
+                statusText.innerHTML = `
+                    <svg class="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    ผ่านคุณสมบัติออกฝึกงานสหกิจศึกษา
+                `;
+                statusSub.innerText = "คุณสมบัติครบถ้วนตามเกณฑ์ทั้ง 2 กลุ่มวิชา สามารถยื่นเรื่องขอออกฝึกงานสหกิจศึกษาได้";
+                statusSub.className = "text-sm text-emerald-700 mt-1 font-medium";
+            } else {
+                summaryBox.className = "bg-red-50 rounded-2xl shadow-md border-2 border-red-300 p-6 mb-8 transition-all";
+                statusText.className = "text-2xl sm:text-3xl font-extrabold text-red-600 mt-1 flex items-center gap-2";
+                statusText.innerHTML = `
+                    <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    ไม่ผ่านคุณสมบัติสหกิจศึกษา
+                `;
+
+                let reasons = [];
+                if (!g1Result.isCreditsPassed) reasons.push("หน่วยกิตกลุ่ม 1 ไม่ถึง 19 หน่วยกิต");
+                if (!g1Result.isGpaPassed) reasons.push("เกรดเฉลี่ยกลุ่ม 1 ต่ำกว่า 2.00");
+                if (!g2Result.isCreditsPassed) reasons.push("หน่วยกิตกลุ่ม 2 ไม่ถึง 20 หน่วยกิต");
+                if (!g2Result.isGpaPassed) reasons.push("เกรดเฉลี่ยกลุ่ม 2 ต่ำกว่า 2.00");
+
+                statusSub.innerText = "สาเหตุที่ไม่ผ่าน: " + (reasons.length > 0 ? reasons.join(" / ") : "ยังกรอกข้อมูลไม่ครบถ้วน");
+                statusSub.className = "text-sm text-red-600 mt-1 font-medium";
+            }
+        }
+
+        // Helper UI functions
+        function updateBadge(id, isPassed, text) {
+            const badge = document.getElementById(id);
+            if (isPassed) {
+                badge.className = "text-xs px-2 py-0.5 rounded font-semibold bg-emerald-100 text-emerald-800";
+                badge.innerText = "ผ่านเกณฑ์";
+            } else {
+                badge.className = "text-xs px-2 py-0.5 rounded font-semibold bg-red-100 text-red-800";
+                badge.innerText = "ไม่ผ่าน";
+            }
+        }
+
+        function updateHeaderStatus(id, isPassed) {
+            const badge = document.getElementById(id);
+            if (isPassed) {
+                badge.className = "inline-block px-3 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300";
+                badge.innerText = "✓ ผ่านเกณฑ์ประจำกลุ่ม";
+            } else {
+                badge.className = "inline-block px-3 py-1 text-xs font-semibold rounded-full bg-amber-100 text-amber-800 border border-amber-300";
+                badge.innerText = "✕ ยังไม่ผ่านเกณฑ์";
+            }
+        }
+
+        // Fill Mock Eligible Data for Quick Testing
+        function fillSampleData() {
+            document.getElementById('firstName').value = "สมชาย";
+            document.getElementById('lastName').value = "ใจดี";
+            document.getElementById('studentId').value = "6510500123";
+
+            // Sample grades for Group 1 (All B or B+)
+            group1Courses.forEach(c => {
+                const elem = document.getElementById(`g1_${c.code}`);
+                if (elem) elem.value = 'B+';
+            });
+
+            // Sample grades for Group 2
+            group2Courses.forEach(c => {
+                const elem = document.getElementById(`g2_${c.code}`);
+                if (elem) elem.value = 'B';
+            });
+
+            calculateEligibility();
+        }
+
+        // Reset all inputs
+        function resetForm() {
+            document.getElementById('firstName').value = "";
+            document.getElementById('lastName').value = "";
+            document.getElementById('studentId').value = "";
+
+            group1Courses.forEach(c => {
+                const elem = document.getElementById(`g1_${c.code}`);
+                if (elem) elem.value = 'N';
+            });
+
+            group2Courses.forEach(c => {
+                const elem = document.getElementById(`g2_${c.code}`);
+                if (elem) elem.value = 'N';
+            });
+
+            calculateEligibility();
+        }
+
+        // PDF Export Handler
+        function exportToPDF() {
+            // Set Print Date Stamp
+            const now = new Date();
+            const thaiMonths = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+            const dateStr = `${now.getDate()} ${thaiMonths[now.getMonth()]} พ.ศ. ${now.getFullYear() + 543} เวลา ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')} น.`;
+            document.getElementById('printDate').innerText = dateStr;
+
+            // Trigger Browser Print Dialog
+            window.print();
+        }
+
+        // Initialize App on DOM Loaded
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCourseTable(group1Courses, 'group1TableBody', 'g1');
+            renderCourseTable(group2Courses, 'group2TableBody', 'g2');
+            calculateEligibility();
+        });
+    </script>
+</body>
+</html>
